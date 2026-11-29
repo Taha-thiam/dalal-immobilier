@@ -5,15 +5,15 @@ import { Component, ElementRef, HostListener, inject } from '@angular/core';
  * et la souris l'éclaire comme une lampe torche.
  */
 @Component({
-    selector: 'app-hero-fond',
-    standalone: true,
-    template: `
+  selector: 'app-hero-fond',
+  standalone: true,
+  template: `
     <div class="photo sombre"></div>
     <div class="photo lumiere"></div>
     <div class="halo"></div>
     <div class="voile"></div>
   `,
-    styles: [`
+  styles: [`
     @property --x { syntax: '<percentage>'; inherits: true; initial-value: 72%; }
     @property --y { syntax: '<percentage>'; inherits: true; initial-value: 45%; }
 
@@ -29,24 +29,21 @@ import { Component, ElementRef, HostListener, inject } from '@angular/core';
     }
 
     /* Les deux couches utilisent la même photo */
-    .photo {
+        .photo {
       position: absolute;
-      inset: -4%;
+      inset: 0;
       background: url('/images/location-vente.jpg') center / cover no-repeat;
-      animation: respire 26s ease-in-out infinite alternate;
     }
-
     /* Couche 1 : la pièce "dans la nuit", teintée bleu néon */
-        .sombre {
-      filter: grayscale(.6) sepia(.4) hue-rotate(160deg) saturate(1.6) brightness(.6) blur(1.5px);
+           .sombre {
+      filter: brightness(.78) saturate(1.05) contrast(1.05);
       opacity: 1;
     }
-
     /* Couche 2 : la pièce éclairée, visible seulement sous le faisceau */
-        .lumiere {
-      filter: brightness(1.1) saturate(1.15);
-      -webkit-mask-image: radial-gradient(circle 380px at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 50%, transparent 100%);
-              mask-image: radial-gradient(circle 380px at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 50%, transparent 100%);
+         .lumiere {
+      filter: brightness(1.12) saturate(1.1);
+      -webkit-mask-image: radial-gradient(circle 380px at var(--x) var(--y), #000 0%, rgba(0,0,0,.5) 50%, transparent 100%);
+              mask-image: radial-gradient(circle 380px at var(--x) var(--y), #000 0%, rgba(0,0,0,.5) 50%, transparent 100%);
     }
 
     /* Léger halo cyan autour du faisceau */
@@ -58,16 +55,16 @@ import { Component, ElementRef, HostListener, inject } from '@angular/core';
     }
 
     /* Assombrit derrière le titre + fondu vers le noir en bas */
-        .voile {
+         .voile {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 45% 30% at 50% 45%, rgb(5 7 13 / .45), transparent 75%),
+        radial-gradient(ellipse 42% 30% at 50% 45%, rgb(10 15 28 / .55), transparent 72%),
         linear-gradient(to bottom,
-          rgb(5 7 13 / .35) 0%,
-          rgb(5 7 13 / .05) 35%,
-          rgb(5 7 13 / .2) 75%,
-          var(--color-noir-950, #05070d) 100%);
+          rgb(10 15 28 / .25) 0%,
+          rgb(10 15 28 / 0) 40%,
+          rgb(10 15 28 / .25) 78%,
+          var(--color-noir-950) 100%);
     }
 
     @keyframes respire {
@@ -89,19 +86,36 @@ import { Component, ElementRef, HostListener, inject } from '@angular/core';
     @media (prefers-reduced-motion: reduce) {
       :host, .photo { animation: none; transition: none; }
     }
+        /* Mode clair : photo nette et lumineuse */
+    :host-context(html.clair) .sombre {
+      filter: brightness(1.08) saturate(1.05) contrast(1.05);   /* plus de flou */
+      opacity: 1;
+    }
+    :host-context(html.clair) .lumiere { display: none; }        /* inutile : la photo est déjà en couleurs */
+    :host-context(html.clair) .halo { display: none; }
+    :host-context(html.clair) .photo { animation: none; inset: 0; } /* pas de zoom = image plus nette */
+    :host-context(html.clair) .voile {
+      background:
+        radial-gradient(ellipse 42% 30% at 50% 45%, rgb(246 241 233 / .70), transparent 72%),
+        linear-gradient(to bottom,
+          rgb(246 241 233 / .15) 0%,
+          rgb(246 241 233 / 0) 40%,
+          rgb(246 241 233 / .25) 80%,
+          var(--color-noir-950) 100%);
+    }
   `],
 })
 export class HeroFond {
-    private el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    @HostListener('window:mousemove', ['$event'])
-    suivre(e: MouseEvent) {
-        const zone = this.el.nativeElement.getBoundingClientRect();
-        if (e.clientY < zone.top || e.clientY > zone.bottom) return; // souris hors du hero
+  @HostListener('window:mousemove', ['$event'])
+  suivre(e: MouseEvent) {
+    const zone = this.el.nativeElement.getBoundingClientRect();
+    if (e.clientY < zone.top || e.clientY > zone.bottom) return; // souris hors du hero
 
-        const x = ((e.clientX - zone.left) / zone.width) * 100;
-        const y = ((e.clientY - zone.top) / zone.height) * 100;
-        this.el.nativeElement.style.setProperty('--x', `${x}%`);
-        this.el.nativeElement.style.setProperty('--y', `${y}%`);
-    }
+    const x = ((e.clientX - zone.left) / zone.width) * 100;
+    const y = ((e.clientY - zone.top) / zone.height) * 100;
+    this.el.nativeElement.style.setProperty('--x', `${x}%`);
+    this.el.nativeElement.style.setProperty('--y', `${y}%`);
+  }
 }
