@@ -24,10 +24,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/public/annonce').then((m) => m.AnnoncePage),
     },
     {
+        // La vitrine reste affichée, le formulaire de connexion s'ouvre par-dessus
         path: 'connexion',
         canActivate: [invitesGuard],
         title: 'Connexion — Dalal Immobilier',
-        loadComponent: () => import('./pages/connexion/connexion').then((m) => m.Connexion),
+        data: { modale: 'connexion' },
+        loadComponent: () => import('./pages/public/vitrine').then((m) => m.Vitrine),
     },
     {
         path: 'mot-de-passe-oublie',

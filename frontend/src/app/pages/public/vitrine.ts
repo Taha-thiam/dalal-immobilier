@@ -1,16 +1,17 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { Page } from '../../core/models/pagination.model';
 import { HeroFond } from './hero-fond';
+import { Connexion } from '../connexion/connexion';
 import { Agence, Annonce, CriteresRecherche, Filtres, PortailService } from '../../core/services/portail.service';
 
 @Component({
   selector: 'app-vitrine',
   standalone: true,
-  imports: [FormsModule, RouterLink, HeroFond],
+  imports: [FormsModule, RouterLink, HeroFond, Connexion],
   template: `
   <div class="min-h-screen bg-noir-950 text-slate-200">
 
@@ -34,7 +35,7 @@ import { Agence, Annonce, CriteresRecherche, Filtres, PortailService } from '../
     </header>
 
     <!-- ======================= BANDEAU ======================= -->
-         <section class="relative overflow-hidden">
+    <section class="relative overflow-hidden">
       <!-- Photo du salon : éclairée par la souris -->
       <app-hero-fond />
 
@@ -45,7 +46,7 @@ import { Agence, Annonce, CriteresRecherche, Filtres, PortailService } from '../
       <div class="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-neon-rouge/20 blur-3xl"></div>
 
       <div class="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-20 text-center md:px-8 md:pt-28">
-    <p class="text-xs font-bold uppercase tracking-[0.4em] text-neon-rouge text-glow-rouge animate-neon">Dalal · « accueillir » en wolof</p>
+        <p class="text-xs font-bold uppercase tracking-[0.4em] text-neon-rouge text-glow-rouge animate-neon">Dalal · « accueillir » en wolof</p>
         <h1 class="mx-auto mt-5 max-w-3xl text-4xl font-extrabold leading-tight text-white md:text-6xl">
           Ici, vous êtes <span class="text-neon-bleu text-glow-bleu">chez vous</span>.
         </h1>
@@ -194,12 +195,27 @@ import { Agence, Annonce, CriteresRecherche, Filtres, PortailService } from '../
     <footer class="border-t border-noir-600/60 py-8 text-center text-sm text-slate-500">
       <p>© {{ annee }} <span class="font-semibold text-white">Dalal <span class="text-neon-bleu">Immobilier</span></span> — Ici, vous êtes chez vous.</p>
     </footer>
+
+    <!-- ======================= FENÊTRE DE CONNEXION ======================= -->
+    @if (modaleConnexion) {
+      <div class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-noir-950/70 p-4 backdrop-blur-md"
+           (click)="fermerModale()">
+        <div (click)="$event.stopPropagation()" class="w-full max-w-md">
+          <app-connexion />
+        </div>
+      </div>
+    }
   </div>
   `,
 })
-export class Vitrine implements OnInit {
+export class Vitrine implements OnInit, OnDestroy {
   private service = inject(PortailService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   auth = inject(AuthService);
+
+  /** true quand l'URL est /connexion : le formulaire s'affiche au-dessus de la vitrine. */
+  modaleConnexion = this.route.snapshot.data['modale'] === 'connexion';
 
   page = signal<Page<Annonce> | null>(null);
   filtres = signal<Filtres>({ quartiers: [], types: [] });
@@ -225,9 +241,20 @@ export class Vitrine implements OnInit {
   champ = 'w-full rounded-xl border border-noir-600 bg-noir-950/70 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-neon-bleu focus:glow-bleu';
 
   ngOnInit(): void {
+    if (this.modaleConnexion) document.body.style.overflow = 'hidden'; // bloque le défilement derrière la fenêtre
     this.service.filtres().subscribe({ next: (f) => this.filtres.set(f) });
     this.service.agence().subscribe({ next: (a) => this.agence.set(a) });
     this.charger(1);
+  }
+
+  ngOnDestroy(): void {
+    document.body.style.overflow = '';
+  }
+
+  /** Ferme la fenêtre de connexion (✕, clic à côté ou touche Échap). */
+  @HostListener('document:keydown.escape')
+  fermerModale(): void {
+    if (this.modaleConnexion) this.router.navigateByUrl('/');
   }
 
   charger(numero: number): void {
