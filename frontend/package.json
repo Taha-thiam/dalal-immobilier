@@ -17,6 +17,7 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@tabler/icons-webfont": "^3.55.0",
     "@tailwindcss/postcss": "^4.3.4",
     "chart.js": "^4.6.1",
     "postcss": "^8.5.32",

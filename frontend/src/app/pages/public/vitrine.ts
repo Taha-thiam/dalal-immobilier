@@ -112,7 +112,7 @@ import { Agence, Annonce, CriteresRecherche, Filtres, PortailService } from '../
                   <span class="absolute left-3 top-3 rounded-full border border-neon-bleu/60 bg-noir-950/80 px-3 py-1 text-xs font-bold capitalize text-neon-bleu backdrop-blur">{{ a.type_bien }}</span>
                 }
                 <p class="absolute bottom-3 left-4 text-2xl font-extrabold text-white">
-                  {{ montant(a.loyer) }}<span class="text-sm font-medium text-slate-300"> /mois</span>
+                  {{ montant(prix(a)) }}<span class="text-sm font-medium text-slate-300"> /mois</span>
                 </p>
               </div>
               <div class="p-5">
@@ -120,7 +120,7 @@ import { Agence, Annonce, CriteresRecherche, Filtres, PortailService } from '../
                 <p class="mt-1 text-sm text-slate-400">📍 {{ a.quartier || 'Dakar' }}</p>
                 <div class="mt-4 flex gap-4 border-t border-noir-700 pt-4 text-sm text-slate-300">
                   @if (a.pieces) { <span>🛏 {{ a.pieces }} pièce{{ +a.pieces > 1 ? 's' : '' }}</span> }
-                  @if (a.surface) { <span>📐 {{ a.surface }} m²</span> }
+                  @if (a.surface) { <span>📐 {{ +a.surface }} m²</span> }
                   <span class="ml-auto font-mono text-xs text-slate-500">{{ a.reference }}</span>
                 </div>
               </div>
@@ -302,6 +302,12 @@ export class Vitrine implements OnInit, OnDestroy {
           : erreurs ? Object.values(erreurs)[0]?.[0] : (e.error?.message ?? 'Envoi impossible.'));
       },
     });
+  }
+
+  /** Loyer de l'annonce, quel que soit le nom du champ envoyé par l'API. */
+  prix(a: Annonce): number {
+    const x = a as unknown as Record<string, unknown>;
+    return Number(x['loyer'] ?? x['loyer_propose'] ?? x['loyer_mensuel'] ?? 0);
   }
 
   montant(v: number | string): string {

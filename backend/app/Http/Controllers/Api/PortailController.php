@@ -29,6 +29,9 @@ class PortailController extends Controller
         'deleted_at',
     ];
 
+    /** Noms possibles de la colonne du loyer dans la table biens (loyer_propose en premier). */
+    private const COLONNES_LOYER = ['loyer_propose', 'loyer_mensuel', 'loyer', 'prix'];
+
     /** Trouve le vrai nom d'une colonne parmi plusieurs possibles. */
     private function colonne(array $candidats): ?string
     {
@@ -44,9 +47,9 @@ class PortailController extends Controller
     // =====================================================================
     public function annonces(Request $request): JsonResponse
     {
-        $colLoyer = $this->colonne(['loyer_mensuel', 'loyer', 'prix']);
+        $colLoyer = $this->colonne(self::COLONNES_LOYER);
         $colType = $this->colonne(['type', 'type_bien', 'categorie']);
-        $colPieces = $this->colonne(['nombre_pieces', 'nb_pieces', 'pieces']);
+        $colPieces = $this->colonne(['nb_pieces', 'nombre_pieces', 'pieces']);
 
         $requete = Bien::publics()->with('photos')->latest('id');
 
@@ -212,10 +215,10 @@ class PortailController extends Controller
 
         return array_merge($donnees, [
             // Champs normalisés : le front les lit sans se soucier des noms de colonnes
-            'loyer' => (float) ($b->loyer_mensuel ?? $b->loyer ?? $b->prix ?? 0),
+            'loyer' => (float) ($b->loyer_propose ?? $b->loyer_mensuel ?? $b->loyer ?? $b->prix ?? 0),
             'type_bien' => $b->type ?? $b->type_bien ?? $b->categorie ?? null,
-            'pieces' => $b->nombre_pieces ?? $b->nb_pieces ?? $b->pieces ?? null,
-            'surface' => $b->superficie ?? $b->surface ?? null,
+            'pieces' => $b->nb_pieces ?? $b->nombre_pieces ?? $b->pieces ?? null,
+            'surface' => $b->surface ?? $b->superficie ?? null,
             'photo_principale' => $principale['url'] ?? null,
             'photos' => $detail ? $photos : $photos->take(4),
         ]);

@@ -6,41 +6,42 @@ import { ROLE_LIBELLES, Role } from '../core/models/user.model';
 interface EntreeMenu {
   libelle: string;
   lien: string;
+  icone: string;       // classe d'icône Tabler (ex. 'ti-cash')
   roles: Role[];
   disponible: boolean; // false = module pas encore développé
 }
 
 /** Menu complet de l'application : chaque rôle ne voit que ses entrées. */
 const MENU: EntreeMenu[] = [
-  { libelle: 'Mots de passe', lien: '/admin/mots-de-passe', roles: ['administrateur'], disponible: true },
+  { libelle: 'Mots de passe', lien: '/admin/mots-de-passe', icone: 'ti-users-group', roles: ['administrateur'], disponible: true },
   // Administrateur
-  { libelle: 'Tableau de bord', lien: '/admin', roles: ['administrateur'], disponible: true },
-  { libelle: 'Comptes du personnel', lien: '/admin/comptes', roles: ['administrateur'], disponible: true },
-  { libelle: 'Paramètres', lien: '/admin/parametres', roles: ['administrateur'], disponible: true },
-  { libelle: 'Journal d’activité', lien: '/admin/journal', roles: ['administrateur'], disponible: true },
+  { libelle: 'Tableau de bord', lien: '/admin', icone: 'ti-layout-dashboard', roles: ['administrateur'], disponible: true },
+  { libelle: 'Comptes du personnel', lien: '/admin/comptes', icone: 'ti-id-badge-2', roles: ['administrateur'], disponible: true },
+  { libelle: 'Paramètres', lien: '/admin/parametres', icone: 'ti-settings', roles: ['administrateur'], disponible: true },
+  { libelle: 'Journal d’activité', lien: '/admin/journal', icone: 'ti-history', roles: ['administrateur'], disponible: true },
   // Gestionnaire
-  { libelle: 'Tableau de bord', lien: '/gestion', roles: ['gestionnaire'], disponible: true },
+  { libelle: 'Tableau de bord', lien: '/gestion', icone: 'ti-layout-dashboard', roles: ['gestionnaire'], disponible: true },
 
   // Patrimoine (gestionnaire + administrateur)
-  { libelle: 'Propriétaires', lien: '/gestion/proprietaires', roles: ['gestionnaire', 'administrateur'], disponible: true },
-  { libelle: 'Biens', lien: '/gestion/biens', roles: ['gestionnaire', 'administrateur'], disponible: true },
-  { libelle: 'Locataires', lien: '/gestion/locataires', roles: ['gestionnaire', 'administrateur'], disponible: true },
-  { libelle: 'Baux', lien: '/gestion/baux', roles: ['gestionnaire', 'administrateur'], disponible: true },
-  { libelle: 'Demandes', lien: '/gestion/demandes', roles: ['gestionnaire', 'administrateur'], disponible: true },
-  { libelle: 'Maintenance', lien: '/gestion/maintenance', roles: ['gestionnaire'], disponible: true },
+  { libelle: 'Propriétaires', lien: '/gestion/proprietaires', icone: 'ti-user-dollar', roles: ['gestionnaire', 'administrateur'], disponible: true },
+  { libelle: 'Biens', lien: '/gestion/biens', icone: 'ti-building-estate', roles: ['gestionnaire', 'administrateur'], disponible: true },
+  { libelle: 'Locataires', lien: '/gestion/locataires', icone: 'ti-users', roles: ['gestionnaire', 'administrateur'], disponible: true },
+  { libelle: 'Baux', lien: '/gestion/baux', icone: 'ti-file-text', roles: ['gestionnaire', 'administrateur'], disponible: true },
+  { libelle: 'Demandes', lien: '/gestion/demandes', icone: 'ti-inbox', roles: ['gestionnaire', 'administrateur'], disponible: true },
+  { libelle: 'Maintenance', lien: '/gestion/maintenance', icone: 'ti-tool', roles: ['gestionnaire'], disponible: true },
 
   // Comptabilité (comptable + administrateur)
-  { libelle: 'Tableau de bord', lien: '/comptabilite', roles: ['comptable'], disponible: true },
-  { libelle: 'Paiements', lien: '/comptabilite/paiements', roles: ['comptable', 'administrateur'], disponible: true },
-  { libelle: 'Impayés', lien: '/comptabilite/impayes', roles: ['comptable', 'administrateur'], disponible: true },
-  { libelle: 'Cautions', lien: '/comptabilite/cautions', roles: ['comptable', 'administrateur'], disponible: true },
-  { libelle: 'Reversements', lien: '/comptabilite/reversements', roles: ['comptable', 'administrateur'], disponible: true },
+  { libelle: 'Tableau de bord', lien: '/comptabilite', icone: 'ti-layout-dashboard', roles: ['comptable'], disponible: true },
+  { libelle: 'Paiements', lien: '/comptabilite/paiements', icone: 'ti-cash', roles: ['comptable', 'administrateur'], disponible: true },
+  { libelle: 'Impayés', lien: '/comptabilite/impayes', icone: 'ti-alert-triangle', roles: ['comptable', 'administrateur'], disponible: true },
+  { libelle: 'Cautions', lien: '/comptabilite/cautions', icone: 'ti-shield-lock', roles: ['comptable', 'administrateur'], disponible: true },
+  { libelle: 'Reversements', lien: '/comptabilite/reversements', icone: 'ti-arrows-exchange', roles: ['comptable', 'administrateur'], disponible: true },
 
   // Propriétaire
-  { libelle: 'Mon espace', lien: '/proprietaire', roles: ['proprietaire'], disponible: true },
+  { libelle: 'Mon espace', lien: '/proprietaire', icone: 'ti-home-dollar', roles: ['proprietaire'], disponible: true },
 
   // Locataire
-  { libelle: 'Mon espace', lien: '/locataire', roles: ['locataire'], disponible: true },
+  { libelle: 'Mon espace', lien: '/locataire', icone: 'ti-home', roles: ['locataire'], disponible: true },
 ];
 
 @Component({
@@ -73,14 +74,14 @@ const MENU: EntreeMenu[] = [
                routerLinkActive="!border-neon-bleu/60 !bg-neon-bleu/10 !text-neon-bleu glow-bleu"
                [routerLinkActiveOptions]="{ exact: true }"
                (click)="menuOuvert.set(false)"
-               class="flex items-center gap-3 rounded-xl border border-transparent px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-noir-700 hover:text-white">
-              <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+               class="group flex items-center gap-3 rounded-xl border border-transparent px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-noir-700 hover:text-white">
+              <i class="ti {{ entree.icone }} text-xl leading-none opacity-80 transition group-hover:opacity-100"></i>
               {{ entree.libelle }}
             </a>
           } @else {
             <div class="flex cursor-not-allowed items-center justify-between rounded-xl px-4 py-2.5 text-sm text-slate-600">
               <span class="flex items-center gap-3">
-                <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                <i class="ti {{ entree.icone }} text-xl leading-none"></i>
                 {{ entree.libelle }}
               </span>
               <span class="rounded-full border border-noir-600 px-2 py-0.5 text-[10px] uppercase tracking-wider">Bientôt</span>
@@ -101,16 +102,19 @@ const MENU: EntreeMenu[] = [
               <p class="text-xs text-neon-bleu">{{ libelleRole() }}</p>
             </div>
           </div>
-                    <a routerLink="/mon-mot-de-passe" (click)="menuOuvert.set(false)"
+
+          <a routerLink="/mon-mot-de-passe" (click)="menuOuvert.set(false)"
              class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-noir-600 py-2 text-sm font-semibold text-slate-300 transition hover:border-neon-bleu/60 hover:text-neon-bleu">
-            🔑 Mon mot de passe
+            <i class="ti ti-key text-lg leading-none"></i>
+            Mon mot de passe
             @if (motDePasseParDefaut()) { <span class="h-2 w-2 rounded-full bg-neon-rouge animate-pulse"></span> }
           </a>
+
           <button (click)="auth.logout()"
-                  class="mt-4 w-full rounded-xl border border-neon-rouge/60 py-2 text-sm font-semibold text-neon-rouge transition hover:bg-neon-rouge/10 hover:glow-rouge">
+                  class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-neon-rouge/60 py-2 text-sm font-semibold text-neon-rouge transition hover:bg-neon-rouge/10 hover:glow-rouge">
+            <i class="ti ti-logout text-lg leading-none"></i>
             Se déconnecter
           </button>
-          
         </div>
       }
     </aside>
@@ -120,15 +124,18 @@ const MENU: EntreeMenu[] = [
       <!-- Barre du haut (mobile uniquement) -->
       <header class="sticky top-0 z-20 flex items-center justify-between border-b border-noir-600 bg-noir-900/90 px-4 py-3 backdrop-blur lg:hidden">
         <button (click)="menuOuvert.set(true)" aria-label="Ouvrir le menu"
-                class="rounded-lg border border-noir-600 px-3 py-1.5 text-neon-bleu">☰</button>
+                class="grid h-9 w-9 place-items-center rounded-lg border border-noir-600 text-neon-bleu">
+          <i class="ti ti-menu-2 text-xl leading-none"></i>
+        </button>
         <p class="font-extrabold text-white">Dalal <span class="text-neon-bleu">Immobilier</span></p>
         <span class="w-10"></span>
       </header>
 
-            @if (motDePasseParDefaut()) {
+      @if (motDePasseParDefaut()) {
         <a routerLink="/mon-mot-de-passe"
            class="flex items-center justify-center gap-2 border-b border-neon-rouge/50 bg-neon-rouge/10 px-4 py-2.5 text-sm text-neon-rouge hover:bg-neon-rouge/20">
-          🔐 Vous utilisez le mot de passe par défaut. <span class="font-bold underline">Changez-le maintenant →</span>
+          <i class="ti ti-lock-exclamation text-lg leading-none"></i>
+          Vous utilisez le mot de passe par défaut. <span class="font-bold underline">Changez-le maintenant →</span>
         </a>
       }
       <main>
